@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Trader</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #020617;
+      color: white;
+      text-align: center;
+      padding: 40px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 10px;
+      font-size: 16px;
+    }
+    .card {
+      background: #0f172a;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      display: inline-block;
+      width: 320px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🤖 AI Trader</h1>
+
+<input id="ticker" placeholder="AAPL">
+<button onclick="go()">Analyze</button>
+
+<div id="out"></div>
+
+<script>
+async function go(){
+  const t = document.getElementById("ticker").value;
+
+  const r = await fetch("/analyze", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ ticker: t })
+  });
+
+  const d = await r.json();
+
+  if (d.error) {
+    document.getElementById("out").innerHTML = d.error;
+    return;
+  }
+
+  document.getElementById("out").innerHTML = `
+    <div class="card">
+      <h2>${t}</h2>
+      <p>Price: $${d.price}</p>
+      <h2>${d.decision}</h2>
+      <p>Confidence: ${d.confidence}%</p>
+      <p>${d.reasoning}</p>
+      <hr>
+      <p>Entry: ${d.entry}</p>
+      <p>Stop: ${d.stopLoss}</p>
+      <p>Target: ${d.takeProfit}</p>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
